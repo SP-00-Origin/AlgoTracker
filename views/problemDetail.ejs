@@ -1,0 +1,86 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<main class="container">
+  <div class="back-link-row">
+    <a href="/problems" class="back-link">&larr; Back to Problems</a>
+  </div>
+
+  <section class="glass-card detail-card">
+    <!-- Header -->
+    <div class="detail-header">
+      <div>
+        <h2 class="detail-title"><%= problem.title %></h2>
+        <div class="detail-meta">
+          <span class="badge badge-platform"><%= problem.platform %></span>
+          <span class="badge diff-<%= (problem.difficulty || '').toLowerCase() %>"><%= problem.difficulty || 'N/A' %></span>
+          <span class="badge conf-<%= (problem.confidence || '').toLowerCase() %>"><%= problem.confidence || 'N/A' %> confidence</span>
+        </div>
+      </div>
+      <% if (problem.link) { %>
+        <a href="<%= problem.link %>" target="_blank" class="btn btn-primary">
+          Open Problem &#8599;
+        </a>
+      <% } %>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Details Grid -->
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Problem Number</span>
+        <span class="detail-value"><%= problem.problem_number || 'N/A' %></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Date Solved</span>
+        <span class="detail-value">
+          <%= problem.date_solved ? new Date(problem.date_solved).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A' %>
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Time Taken</span>
+        <span class="detail-value">
+          <% if (problem.time_taken) { %>
+            <%= problem.time_taken %> minutes
+          <% } else { %>
+            N/A
+          <% } %>
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Confidence</span>
+        <span class="detail-value">
+          <span class="badge conf-<%= (problem.confidence || '').toLowerCase() %>"><%= problem.confidence || 'N/A' %></span>
+        </span>
+      </div>
+      <div class="detail-item full-width">
+        <span class="detail-label">Topics</span>
+        <div class="topics-tags">
+          <% if (problem.topics) {
+               problem.topics.split(',').map(t => t.trim()).filter(Boolean).forEach(tag => { %>
+                 <span class="topic-tag"><%= tag %></span>
+          <% }) } else { %>
+            <span class="muted">N/A</span>
+          <% } %>
+        </div>
+      </div>
+      <% if (problem.link) { %>
+      <div class="detail-item full-width">
+        <span class="detail-label">Link</span>
+        <a href="<%= problem.link %>" target="_blank" class="detail-link"><%= problem.link %></a>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Notes -->
+    <% if (problem.notes) { %>
+    <div class="notes-section">
+      <h4 class="notes-title">&#128221; Notes</h4>
+      <div class="notes-body"><%= problem.notes %></div>
+    </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

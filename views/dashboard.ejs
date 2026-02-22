@@ -1,0 +1,122 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<main class="container">
+  <!-- Welcome Banner -->
+  <section class="welcome-banner glass-card">
+    <div class="welcome-text">
+      <h1>Welcome back, <span class="accent"><%= user.name %></span> 👋</h1>
+      <p class="subtitle">Keep grinding. Every problem counts.</p>
+    </div>
+  </section>
+
+  <!-- Stats Row -->
+  <section class="stats-grid">
+    <div class="stat-card glass-card">
+      <div class="stat-icon">&#128218;</div>
+      <div class="stat-value"><%= total %></div>
+      <div class="stat-label">Problems Solved</div>
+    </div>
+    <div class="stat-card glass-card">
+      <div class="stat-icon">&#128293;</div>
+      <div class="stat-value"><%= currentStreak %></div>
+      <div class="stat-label">Current Streak</div>
+    </div>
+    <div class="stat-card glass-card">
+      <div class="stat-icon">&#127942;</div>
+      <div class="stat-value"><%= longestStreak %></div>
+      <div class="stat-label">Longest Streak</div>
+    </div>
+    <div class="stat-card glass-card">
+      <div class="stat-icon">&#128197;</div>
+      <div class="stat-value stat-date"><%= lastSolvedDate %></div>
+      <div class="stat-label">Last Solved</div>
+    </div>
+  </section>
+
+  <!-- Charts Row -->
+  <section class="charts-grid">
+    <div class="chart-card glass-card">
+      <h3 class="chart-title">Problems Per Day (Last 14 Days)</h3>
+      <canvas id="lineChart"></canvas>
+    </div>
+    <div class="chart-card glass-card chart-small">
+      <h3 class="chart-title">Difficulty Distribution</h3>
+      <canvas id="pieChart"></canvas>
+    </div>
+    <div class="chart-card glass-card">
+      <h3 class="chart-title">Topics Distribution</h3>
+      <canvas id="barChart"></canvas>
+    </div>
+  </section>
+
+  <!-- Heatmap -->
+  <section class="glass-card heatmap-section">
+    <h3 class="chart-title">Activity Heatmap</h3>
+    <div class="heatmap-scroll">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+    <div class="heatmap-legend">
+      <span>Less</span>
+      <div class="legend-box l0"></div>
+      <div class="legend-box l1"></div>
+      <div class="legend-box l2"></div>
+      <div class="legend-box l3"></div>
+      <div class="legend-box l4"></div>
+      <span>More</span>
+    </div>
+  </section>
+
+  <!-- Recent Problems -->
+  <section class="glass-card recent-section">
+    <div class="section-header">
+      <h3 class="chart-title">Recent Problems</h3>
+      <a href="/problems" class="btn btn-outline">View All &rarr;</a>
+    </div>
+    <% if (recentProblems.length === 0) { %>
+      <p class="empty-msg">No problems logged yet. <a href="/add">Add your first one!</a></p>
+    <% } else { %>
+    <div class="table-wrapper">
+      <table class="problems-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Platform</th>
+            <th>Difficulty</th>
+            <th>Topics</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentProblems.forEach(p => { %>
+          <tr>
+            <td><%= p.title %></td>
+            <td><span class="badge badge-platform"><%= p.platform %></span></td>
+            <td><span class="badge diff-<%= (p.difficulty || '').toLowerCase() %>"><%= p.difficulty || '-' %></span></td>
+            <td class="topics-cell"><%= p.topics || '-' %></td>
+            <td><%= p.date_solved ? new Date(p.date_solved).toLocaleDateString() : '-' %></td>
+            <td><a href="/problems/<%= p.id %>" class="btn btn-sm">View</a></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</main>
+
+<script type="application/json" id="chartData">
+{
+  "perDayLabels": <%- perDayLabels %>,
+  "perDayData":   <%- perDayData %>,
+  "topicLabels":  <%- topicLabels %>,
+  "topicValues":  <%- topicValues %>,
+  "diffLabels":   <%- difficultyLabels %>,
+  "diffValues":   <%- difficultyValues %>,
+  "heatmapData":  <%- JSON.stringify(heatmapData) %>
+}
+</script>
+<script src="/js/charts.js"></script>
+
+<%- include('partials/footer') %>

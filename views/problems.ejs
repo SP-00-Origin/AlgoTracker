@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<main class="container">
+  <section class="glass-card">
+    <div class="section-header">
+      <h2 class="page-title">&#128196; My Problems</h2>
+      <a href="/add" class="btn btn-primary">+ Add Problem</a>
+    </div>
+
+    <!-- Filters -->
+    <form method="GET" action="/problems" class="filter-bar">
+      <select name="difficulty">
+        <option value="">All Difficulties</option>
+        <option value="Easy"   <%= filters.difficulty === 'Easy'   ? 'selected' : '' %>>Easy</option>
+        <option value="Medium" <%= filters.difficulty === 'Medium' ? 'selected' : '' %>>Medium</option>
+        <option value="Hard"   <%= filters.difficulty === 'Hard'   ? 'selected' : '' %>>Hard</option>
+      </select>
+
+      <select name="platform">
+        <option value="">All Platforms</option>
+        <option value="LeetCode"   <%= filters.platform === 'LeetCode'   ? 'selected' : '' %>>LeetCode</option>
+        <option value="Codeforces" <%= filters.platform === 'Codeforces' ? 'selected' : '' %>>Codeforces</option>
+        <option value="Other"      <%= filters.platform === 'Other'      ? 'selected' : '' %>>Other</option>
+      </select>
+
+      <select name="topic">
+        <option value="">All Topics</option>
+        <% allTopics.forEach(t => { %>
+          <option value="<%= t %>" <%= filters.topic === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+
+      <select name="sort">
+        <option value="newest" <%= (!filters.sort || filters.sort === 'newest') ? 'selected' : '' %>>Newest First</option>
+        <option value="hardest" <%= filters.sort === 'hardest' ? 'selected' : '' %>>Hardest First</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="/problems" class="btn btn-outline">Reset</a>
+    </form>
+
+    <!-- Table -->
+    <% if (problems.length === 0) { %>
+      <p class="empty-msg">No problems found. <a href="/add">Add your first one!</a></p>
+    <% } else { %>
+    <div class="table-wrapper">
+      <table class="problems-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Title</th>
+            <th>Platform</th>
+            <th>Difficulty</th>
+            <th>Topics</th>
+            <th>Time</th>
+            <th>Confidence</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% problems.forEach((p, i) => { %>
+          <tr>
+            <td class="muted"><%= i + 1 %></td>
+            <td><%= p.date_solved ? new Date(p.date_solved).toLocaleDateString() : '-' %></td>
+            <td class="title-cell">
+              <% if (p.link) { %>
+                <a href="<%= p.link %>" target="_blank" class="problem-link"><%= p.title %></a>
+              <% } else { %>
+                <%= p.title %>
+              <% } %>
+            </td>
+            <td><span class="badge badge-platform"><%= p.platform %></span></td>
+            <td><span class="badge diff-<%= (p.difficulty || '').toLowerCase() %>"><%= p.difficulty || '-' %></span></td>
+            <td class="topics-cell muted"><%= p.topics || '-' %></td>
+            <td class="muted"><%= p.time_taken ? p.time_taken + 'm' : '-' %></td>
+            <td><span class="badge conf-<%= (p.confidence || '').toLowerCase() %>"><%= p.confidence || '-' %></span></td>
+            <td><a href="/problems/<%= p.id %>" class="btn btn-sm">View</a></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-count"><%= problems.length %> problem<%= problems.length !== 1 ? 's' : '' %> found</p>
+    <% } %>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<main class="container">
+  <section class="glass-card error-page">
+    <div class="error-icon">&#9888;&#65039;</div>
+    <h1 class="error-title">Something went wrong</h1>
+    <p class="error-msg"><%= message || 'An unexpected server error occurred.' %></p>
+    <a href="/" class="btn btn-primary">Go to Dashboard</a>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,146 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<main class="container">
+  <section class="glass-card form-section">
+    <h2 class="page-title">&#128221; Log a Problem</h2>
+    <p class="subtitle">Add your latest solve to track your progress.</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/add" method="POST" class="problem-form" id="addForm">
+
+      <!-- Platform -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="platform">Platform <span class="required">*</span></label>
+          <select id="platform" name="platform" required>
+            <option value="">Select Platform</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="Codeforces">Codeforces</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="problem_number">Problem Number / Link <span class="required">*</span></label>
+          <input type="text" id="problem_number" name="problem_number"
+                 placeholder="e.g. 1 or https://..." required />
+        </div>
+      </div>
+
+      <!-- Auto-fill status -->
+      <div id="autofillStatus" class="autofill-status hidden"></div>
+
+      <!-- Title -->
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" placeholder="Auto-filled for LeetCode" />
+      </div>
+
+      <!-- Difficulty & Topics -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" name="difficulty">
+            <option value="">Select Difficulty</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="topics">Topics</label>
+          <input type="text" id="topics" name="topics"
+                 placeholder="e.g. Array, Hash Table" />
+        </div>
+      </div>
+
+      <!-- Link -->
+      <div class="form-group">
+        <label for="link">Problem Link</label>
+        <input type="url" id="link" name="link" placeholder="https://..." />
+      </div>
+
+      <!-- Time & Confidence -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="time_taken">Time Taken (minutes)</label>
+          <input type="number" id="time_taken" name="time_taken"
+                 min="1" max="600" placeholder="e.g. 25" />
+        </div>
+        <div class="form-group">
+          <label for="confidence">Confidence</label>
+          <select id="confidence" name="confidence">
+            <option value="">Select Confidence</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="4"
+                  placeholder="Approach, edge cases, learnings..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Save Problem &#10003;</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  const platformEl = document.getElementById('platform');
+  const problemNoEl = document.getElementById('problem_number');
+  const titleEl = document.getElementById('title');
+  const diffEl = document.getElementById('difficulty');
+  const topicsEl = document.getElementById('topics');
+  const linkEl = document.getElementById('link');
+  const statusEl = document.getElementById('autofillStatus');
+
+  let debounceTimer;
+
+  function tryAutofill() {
+    const platform = platformEl.value;
+    const num = problemNoEl.value.trim();
+    if (platform !== 'LeetCode' || !num || isNaN(num)) {
+      statusEl.classList.add('hidden');
+      return;
+    }
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/leetcode-autofill?number=${encodeURIComponent(num)}`);
+        const data = await res.json();
+        if (data.found) {
+          titleEl.value  = data.title;
+          topicsEl.value = data.topics;
+          linkEl.value   = data.link;
+          // Set difficulty select
+          for (const opt of diffEl.options) {
+            if (opt.value === data.difficulty) { opt.selected = true; break; }
+          }
+          statusEl.textContent = '✓ Auto-filled from LeetCode database';
+          statusEl.className = 'autofill-status success';
+        } else {
+          statusEl.textContent = 'Problem not found in database. Fill manually.';
+          statusEl.className = 'autofill-status warning';
+        }
+      } catch (e) {
+        statusEl.textContent = 'Auto-fill unavailable.';
+        statusEl.className = 'autofill-status warning';
+      }
+    }, 400);
+  }
+
+  platformEl.addEventListener('change', tryAutofill);
+  problemNoEl.addEventListener('input', tryAutofill);
+</script>
+
+<%- include('partials/footer') %>
